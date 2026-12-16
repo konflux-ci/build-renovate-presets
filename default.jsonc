@@ -14,6 +14,14 @@
   "packageRules": [
     // Go
     {
+      "description": "Limit Go toolset to 1.x versions",
+      "matchPackageNames": [
+        "registry.access.redhat.com/ubi9/go-toolset",
+        "registry.access.redhat.com/ubi10/go-toolset",
+      ],
+      "allowedVersions": "<2",
+    },
+    {
       "description": "Monthly Go minor and patch updates",
       "matchManagers": ["gomod"],
       "matchUpdateTypes": ["minor", "patch"],
@@ -22,10 +30,10 @@
     },
     // GitHub Actions
     {
-      "description": "Automerge monthly GitHub Actions updates",
+      "description": "Monthly GitHub Actions updates",
       "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions",
       "schedule": ["monthly"],
-      "automerge": true,
     },
     // Python
     {
@@ -53,14 +61,6 @@
     },
   ],
   "customManagers": [
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["task/**/recipe.yaml", "task/**/patch.yaml"],
-      "matchStrings": [
-        "image: (?:['\"])?(?<depName>[0-9a-z./-]+)(?::(?<currentValue>[0-9a-z.-]+))?@(?<currentDigest>sha256:[a-f0-9]{64})(?:['\"])?",
-      ],
-      "datasourceTemplate": "docker",
-    },
     {
       "customType": "regex",
       "managerFilePatterns": ["**/**.yaml"],
