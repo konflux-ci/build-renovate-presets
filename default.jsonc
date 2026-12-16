@@ -1,0 +1,72 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["helpers:pinGitHubActionDigestsToSemver"],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "groupName": "{{manager}} security updates",
+    "packageRules": [
+      {
+        "matchUpdateTypes": ["major"],
+        "additionalBranchPrefix": "major-",
+      },
+    ],
+  },
+  "packageRules": [
+    // Go
+    {
+      "description": "Monthly Go minor and patch updates",
+      "matchManagers": ["gomod"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "Go dependencies",
+      "schedule": ["monthly"],
+    },
+    // GitHub Actions
+    {
+      "description": "Automerge monthly GitHub Actions updates",
+      "matchManagers": ["github-actions"],
+      "schedule": ["monthly"],
+      "automerge": true,
+    },
+    // Python
+    {
+      "description": "Disable Python updates completely",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["python"],
+      "enabled": false,
+    },
+    {
+      "description": "Monthly PyPI minor and patch updates",
+      "matchDatasources": ["pypi"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "PyPI dependencies",
+      "schedule": ["monthly"],
+    },
+    // Container images
+    {
+      "description": "Monthly container images updates",
+      "matchPackageNames": [
+        "quay.io/konflux-ci/build-trusted-artifacts",
+        "registry.access.redhat.com/ubi9/**",
+        "registry.access.redhat.com/ubi10/**",
+      ],
+      "schedule": ["monthly"],
+    },
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["task/**/recipe.yaml", "task/**/patch.yaml"],
+      "matchStrings": [
+        "image: (?:['\"])?(?<depName>[0-9a-z./-]+)(?::(?<currentValue>[0-9a-z.-]+))?@(?<currentDigest>sha256:[a-f0-9]{64})(?:['\"])?",
+      ],
+      "datasourceTemplate": "docker",
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["**/**.yaml"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+\\w+_VERSION=(?<currentValue>\\S+)",
+      ],
+    },
+  ],
+}
